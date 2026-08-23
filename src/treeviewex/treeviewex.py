@@ -242,6 +242,15 @@ class TreeviewEx(Treeview):  # pylint: disable=too-many-ancestors
             label="Collapse all children recursively",
             command=self._collapse_all_children,
         )
+        menu.add_separator()
+        menu.add_command(
+            label="Expand all node",
+            command=self._expand_all_nodes,
+        )
+        menu.add_command(
+            label="Collapse all node",
+            command=self._collapse_all_nodes,
+        )
         return menu
 
     def _get_context_menu_target_item(self) -> str:
@@ -283,6 +292,16 @@ class TreeviewEx(Treeview):  # pylint: disable=too-many-ancestors
         if item_id:
             self.selection_set(item_id)
             self.focus(item_id)
+            self._expand_descendants(item_id, expand=False)
+
+    def _expand_all_nodes(self) -> None:
+        """Expand every node in the tree."""
+        for item_id in self.get_children(""):
+            self._expand_descendants(item_id, expand=True)
+
+    def _collapse_all_nodes(self) -> None:
+        """Collapse every node in the tree."""
+        for item_id in self.get_children(""):
             self._expand_descendants(item_id, expand=False)
 
     def bind(

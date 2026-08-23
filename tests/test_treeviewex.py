@@ -181,6 +181,38 @@ class TestTreeviewEx(unittest.TestCase):
         self.assertFalse(self.treeview_ex.item("child1", "open"))
         self.assertFalse(self.treeview_ex.item("grandchild1", "open"))
 
+    def test_expand_and_collapse_all_nodes(self):
+        self.treeview_ex.insert(
+            "row1", "end", iid="child1", values=("A3", "B3", "C3")
+        )
+        self.treeview_ex.insert(
+            "child1", "end", iid="grandchild1", values=("A4", "B4", "C4")
+        )
+
+        self.treeview_ex._collapse_all_nodes()
+        for item_id in ("row1", "child1", "grandchild1"):
+            self.assertFalse(self.treeview_ex.item(item_id, "open"))
+
+        self.treeview_ex._expand_all_nodes()
+        for item_id in ("row1", "child1", "grandchild1"):
+            self.assertTrue(self.treeview_ex.item(item_id, "open"))
+
+    def test_context_menu_has_all_nodes_commands(self):
+        labels = self.treeview_ex.context_menu.tk.call(
+            self.treeview_ex.context_menu,
+            "entrycget",
+            6,
+            "-label",
+        )
+        self.assertEqual(labels, "Expand all node")
+        labels = self.treeview_ex.context_menu.tk.call(
+            self.treeview_ex.context_menu,
+            "entrycget",
+            7,
+            "-label",
+        )
+        self.assertEqual(labels, "Collapse all node")
+
     def test_update_cell_invalid_cell(self):
         with self.assertRaises(ValueError):
             self.treeview_ex.update_cell(
