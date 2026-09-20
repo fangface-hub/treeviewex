@@ -92,6 +92,12 @@ class TestTreeviewEx(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.treeview_ex.start_edit(("row1", "#1"))
 
+    def test_start_edit_skips_unchanged_entry_value(self):
+        self.treeview_ex.start_edit(("row1", "#1"))
+
+        self.treeview_ex.entry.delete.assert_not_called()
+        self.treeview_ex.entry.insert.assert_not_called()
+
     def test_update_cell(self):
         self.treeview_ex.start_edit(("row1", "#1"))
         self.treeview_ex.entry.insert(0, "Updated")
@@ -224,6 +230,19 @@ class TestTreeviewEx(unittest.TestCase):
         self.treeview_ex.cancel_edit()
         self.assertIsNone(self.treeview_ex._editing_cell)
         self.assertFalse(self.treeview_ex.entry.winfo_ismapped())
+
+    def test_escape_restores_original_entry_value(self):
+        self.treeview_ex.start_edit(("row1", "#1"))
+        self.entry_value = "Edited"
+        event = MagicMock(widget=self.treeview_ex.entry)
+
+        self.treeview_ex._on_escape(event)
+
+        self.treeview_ex.entry.delete.assert_called_once_with(0, len("Edited"))
+        self.treeview_ex.entry.insert.assert_called_once_with(0, "A1")
+        self.assertEqual(self.entry_value, "A1")
+        self.assertEqual(self.treeview_ex.get_cell_value(("row1", "#1")), "A1")
+        self.assertIsNone(self.treeview_ex._editing_cell)
 
     def test_readonly_behavior(self):
         self.treeview_ex.set_readonly_row("row1", True)

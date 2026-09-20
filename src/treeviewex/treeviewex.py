@@ -116,6 +116,7 @@ class TreeviewEx(Treeview):  # pylint: disable=too-many-ancestors
 
         # Variables to keep editing state
         self._editing_cell = None
+        self._editing_original_value = None
         self._editing_combobox_values = None  # Values for active combobox edit
 
     def _on_scroll_y(self, *args):
@@ -478,6 +479,7 @@ class TreeviewEx(Treeview):  # pylint: disable=too-many-ancestors
         # Continue with edit processing
         self._editing_cell = cell_id_pair
         cell_value = self.get_cell_value(cell_id_pair)
+        self._editing_original_value = cell_value
 
         # Get the cell position and size
         bbox = self.bbox(row_id, column_id)
@@ -513,8 +515,10 @@ class TreeviewEx(Treeview):  # pylint: disable=too-many-ancestors
             self.combobox.focus_set()
         elif cell_type == CellType.ENTRY:
             # Configure the Entry widget
-            self.entry.delete(0, "end")
-            self.entry.insert(0, cell_value)
+            current_value = self.entry.get()
+            if current_value != cell_value:
+                self.entry.delete(0, len(current_value))
+                self.entry.insert(0, cell_value)
             self.entry.place(x=x, y=y, width=width, height=height)
             self.entry.focus_set()
 
@@ -558,8 +562,17 @@ class TreeviewEx(Treeview):  # pylint: disable=too-many-ancestors
             widget = event.widget
             self.update_cell(self._editing_cell, widget)
 
-    def _on_escape(self, event):  # pylint: disable=unused-argument
+    def _on_escape(self, event):
         """Handle the <Escape> event."""
+        if (
+            self._editing_cell
+            and event.widget == self.entry
+            and self._editing_original_value is not None
+        ):
+            current_value = self.entry.get()
+            if current_value != self._editing_original_value:
+                self.entry.delete(0, len(current_value))
+                self.entry.insert(0, self._editing_original_value)
         self.cancel_edit()
 
     def _on_combobox_selected(self, event):  # pylint: disable=unused-argument
@@ -642,6 +655,7 @@ class TreeviewEx(Treeview):  # pylint: disable=too-many-ancestors
         self.entry.place_forget()  # Hide Entry
         self.combobox.place_forget()  # Hide Combobox
         self._editing_cell = None
+        self._editing_original_value = None
         self._editing_combobox_values = None
 
     def set_readonly_row(self, row_id: str, readonly: bool = True) -> None:
