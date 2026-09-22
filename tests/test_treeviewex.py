@@ -2,6 +2,7 @@ import sys
 import unittest
 from pathlib import Path
 from tkinter import Event, TclError, Tk
+from tkinter.ttk import Style
 from unittest.mock import MagicMock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -202,6 +203,28 @@ class TestTreeviewEx(unittest.TestCase):
         self.treeview_ex._expand_all_nodes()
         for item_id in ("row1", "child1", "grandchild1"):
             self.assertTrue(self.treeview_ex.item(item_id, "open"))
+
+    def test_entry_font_matches_custom_treeview_style(self):
+        style = Style(self.root)
+        style.configure("Custom.Treeview", font=("TkDefaultFont", 12))
+
+        tree = TreeviewEx(self.root, style="Custom.Treeview")
+        self.assertEqual(
+            tree.entry.cget("font"),
+            style.lookup("Custom.Treeview", "font"),
+        )
+
+        tree.destroy()
+
+    def test_entry_creation_succeeds_when_style_has_no_font(self):
+        style = Style(self.root)
+        style.configure("NoFont.Treeview", foreground="red")
+
+        tree = TreeviewEx(self.root, style="NoFont.Treeview")
+        self.assertIsNotNone(tree.entry)
+        self.assertIsInstance(tree.entry.cget("font"), str)
+
+        tree.destroy()
 
     def test_context_menu_has_all_nodes_commands(self):
         labels = self.treeview_ex.context_menu.tk.call(

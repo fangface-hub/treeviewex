@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from enum import Enum, auto
 from tkinter import HORIZONTAL, VERTICAL, Entry, Event, Frame, Menu
-from tkinter.ttk import Combobox, Scrollbar, Treeview
+from tkinter.ttk import Combobox, Scrollbar, Style, Treeview
 from typing import Callable, Union
 
 
@@ -72,8 +72,13 @@ class TreeviewEx(Treeview):  # pylint: disable=too-many-ancestors
         self.frame = Frame(master=master)
         super().__init__(self.frame, **kwargs)
 
-        # Create the Entry widget as a member
+        # Create the Entry widget as a member and match the Treeview font
         self.entry = Entry(self)
+        style_name = self.cget("style") or "Treeview"
+        style = Style(self)
+        font = style.lookup(style_name, "font")
+        if font:
+            self.entry.configure(font=font)
         self.entry.bind("<Return>", self._on_return)
         self.entry.bind("<FocusOut>", self._on_focus_out)
         self.entry.bind("<Escape>", self._on_escape)
