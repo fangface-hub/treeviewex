@@ -124,6 +124,10 @@ class TreeviewEx(Treeview):  # pylint: disable=too-many-ancestors
         self._editing_original_value = None
         self._editing_combobox_values = None  # Values for active combobox edit
 
+        # Optional callable(item_id) that materializes lazily created
+        # children; invoked before programmatic expansion.
+        self.lazy_loader: Callable[[str], None] | None = None
+
     def _on_scroll_y(self, *args):
         """
         Handle vertical scroll events.
@@ -222,10 +226,49 @@ class TreeviewEx(Treeview):  # pylint: disable=too-many-ancestors
 
     def _expand_descendants(self, item_id: str, expand: bool = True) -> None:
         """Expand or collapse the node and all descendants."""
+        self._load_lazy(item_id, expand)
         self.item(item_id, open=expand)
-        for child_id in self.get_children(item_id):
-            self.item(child_id, open=expand)
-            self._expand_descendants(child_id, expand=expand)
+        stack = [item_id]
+        while stack:
+            current_id = stack.pop()
+            self._load_lazy(current_id, expand)
+            for child_id in self.get_children(current_id):
+                self.item(child_id, open=expand)
+                stack.append(child_id)
+
+    def _load_lazy(self, item_id: str, expand: bool) -> None:
+        """Ask the lazy loader to create children before expanding."""
+        if expand and self.lazy_loader is not None:
+            self.lazy_loader(item_id)
+
+    def delete(self, *items) -> None:
+        """Delete items and drop per-row state kept for them."""
+        if self.readonly_rows or self.readonly_cells or (
+            self.combobox_rows or self.combobox_cells
+        ):
+            doomed = set()
+            stack = list(items)
+            while stack:
+                item_id = stack.pop()
+                doomed.add(item_id)
+                stack.extend(self.get_children(item_id))
+            self._forget_rows(doomed)
+        super().delete(*items)
+
+    def _forget_rows(self, row_ids: set) -> None:
+        """Discard row/cell settings that belong to deleted rows."""
+        self.readonly_rows -= row_ids
+        self.combobox_rows -= row_ids
+        for row_id in row_ids:
+            self.combobox_row_values.pop(row_id, None)
+        for cells, values in (
+            (self.readonly_cells, None),
+            (self.combobox_cells, self.combobox_cell_values),
+        ):
+            for cell in [c for c in cells if c[0] in row_ids]:
+                cells.discard(cell)
+                if values is not None:
+                    values.pop(cell, None)
 
     def _create_context_menu(self) -> Menu:
         """Create the standard popup menu for tree items."""
@@ -274,6 +317,7 @@ class TreeviewEx(Treeview):  # pylint: disable=too-many-ancestors
         if item_id:
             self.selection_set(item_id)
             self.focus(item_id)
+            self._load_lazy(item_id, True)
             self.item(item_id, open=True)
 
     def _collapse_current_node(self) -> None:
