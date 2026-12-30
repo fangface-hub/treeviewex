@@ -13,6 +13,38 @@ tkinter の Treeview に以下の機能を追加<br>`Added the following feature
 
 ---
 
+## API ドキュメント
+
+[API ドキュメント](https://fangface-hub.github.io/treeviewex/)は docstring
+から HTML と PDF を生成します。GitHub Pages への公開には、リポジトリの
+**Settings > Pages > Build and deployment > Source** で **GitHub Actions**
+を選択してください。
+
+### ローカルで生成する
+
+Ubuntu では Python 3.11 以上、Tkinter、make、LaTeX を用意します。
+
+```bash
+sudo apt-get update
+sudo apt-get install -y python3-venv python3-tk make latexmk \
+  texlive-latex-recommended texlive-latex-extra \
+  texlive-fonts-recommended texlive-plain-generic
+```
+
+リポジトリのルートで仮想環境を作成し、スクリプトを実行します。
+
+```bash
+python3 -m venv docs/_build/venv
+. docs/_build/venv/bin/activate
+python -m pip install -r docs/requirements.txt
+sh docs/build.sh
+```
+
+ブラウザーで `docs/_build/html/index.html` を開いてください。PDF は
+`docs/_build/html/treeviewex.pdf` に生成され、HTML からも参照できます。
+
+---
+
 ## テスト方法<br>`How to test`
 
 1. 依存関係をインストールする<br>`Install dependencies`
