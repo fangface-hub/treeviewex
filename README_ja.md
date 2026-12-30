@@ -15,33 +15,34 @@ tkinter の Treeview に以下の機能を追加<br>`Added the following feature
 
 ## API ドキュメント
 
-[API ドキュメント](https://fangface-hub.github.io/treeviewex/)は docstring
-から HTML と PDF を生成します。GitHub Pages への公開には、リポジトリの
+[API ドキュメント](https://fangface-hub.github.io/treeviewex/)では、docstring
+から生成した HTML と PDF を公開します。GitHub Release の公開時に生成ワーク
+フローが実行され、手動実行もできます。GitHub Pages への公開には、リポジトリの
 **Settings > Pages > Build and deployment > Source** で **GitHub Actions**
 を選択してください。
 
 ### ローカルで生成する
 
-Ubuntu では Python 3.11 以上、Tkinter、make、LaTeX を用意します。
+Python 3.11 以降、`uv`、`latexmk`、LaTeX パッケージとフォントを用意します。
+Ubuntu では `make` もインストールしてください。
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y python3-venv python3-tk make latexmk \
+sudo apt-get install -y make latexmk \
   texlive-latex-recommended texlive-latex-extra \
   texlive-fonts-recommended texlive-plain-generic
 ```
 
-リポジトリのルートで仮想環境を作成し、スクリプトを実行します。
+リポジトリのルートでビルドスクリプトを実行します。
 
 ```bash
-python3 -m venv docs/_build/venv
-. docs/_build/venv/bin/activate
-python -m pip install -r docs/requirements.txt
-sh docs/build.sh
+bash docs/build.sh
 ```
 
+Windows では PowerShell から `./docs/build.ps1` を実行します。`uv` が lock
+ファイルの docs 依存グループから Sphinx をインストールします。
 ブラウザーで `docs/_build/html/index.html` を開いてください。PDF は
-`docs/_build/html/treeviewex.pdf` に生成され、HTML からも参照できます。
+`docs/_build/html/treeviewex.pdf` に生成されます。
 
 ---
 
