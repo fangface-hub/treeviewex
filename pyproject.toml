@@ -1,6 +1,6 @@
 [project]
 name = "treeviewex"
-version = "1.2.3"
+version = "1.2.4"
 description = "A TreeView extension for Tkinter"
 readme = "README_pypi.md"
 authors = [{ name = "fangface" }]
