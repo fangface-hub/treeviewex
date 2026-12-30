@@ -14,6 +14,41 @@ All other behavior is the same as the standard tkinter Treeview.
 
 ---
 
+## API documentation
+
+The [API documentation](https://fangface-hub.github.io/treeviewex/) includes
+HTML and a downloadable PDF generated from the Python docstrings. The
+documentation workflow builds both formats for pull requests and publishes
+them when `main` is updated or the workflow is run manually on `main`.
+
+To enable publishing, select **GitHub Actions** under **Settings > Pages >
+Build and deployment > Source** in the repository settings.
+
+### Build locally
+
+On Ubuntu, install Python 3.11 or newer, Tkinter, make and the LaTeX tools:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y python3-venv python3-tk make latexmk \
+  texlive-latex-recommended texlive-latex-extra \
+  texlive-fonts-recommended texlive-plain-generic
+```
+
+From the repository root, create a virtual environment and build both formats:
+
+```bash
+python3 -m venv docs/_build/venv
+. docs/_build/venv/bin/activate
+python -m pip install -r docs/requirements.txt
+sh docs/build.sh
+```
+
+Open `docs/_build/html/index.html` in a browser. The PDF is available at
+`docs/_build/html/treeviewex.pdf` and is also linked from the HTML page.
+
+---
+
 ## Testing
 
 1. Install dependencies
