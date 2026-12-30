@@ -14,6 +14,18 @@ All other behavior is the same as the standard tkinter Treeview.
 
 ---
 
+## API documentation
+
+The [API documentation](https://fangface-hub.github.io/treeviewex/) includes
+HTML and a downloadable PDF generated from the Python docstrings. The
+documentation workflow builds both formats for pull requests and publishes
+them when `main` is updated or the workflow is run manually on `main`.
+
+To enable publishing, select **GitHub Actions** under **Settings > Pages >
+Build and deployment > Source** in the repository settings.
+
+---
+
 ## Testing
 
 1. Install dependencies
