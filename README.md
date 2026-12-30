@@ -17,35 +17,33 @@ All other behavior is the same as the standard tkinter Treeview.
 ## API documentation
 
 The [API documentation](https://fangface-hub.github.io/treeviewex/) includes
-HTML and a downloadable PDF generated from the Python docstrings. The
-documentation workflow builds both formats for pull requests and publishes
-them when `main` is updated or the workflow is run manually on `main`.
+HTML and a downloadable PDF generated from the Python docstrings. GitHub
+Releases trigger the documentation workflow, which can also be run manually.
 
-To enable publishing, select **GitHub Actions** under **Settings > Pages >
-Build and deployment > Source** in the repository settings.
+To publish to GitHub Pages, select **GitHub Actions** under **Settings >
+Pages > Build and deployment > Source**.
 
 ### Build locally
 
-On Ubuntu, install Python 3.11 or newer, Tkinter, make and the LaTeX tools:
+Install Python 3.11 or newer, `uv`, `latexmk`, and the LaTeX packages and fonts.
+On Ubuntu, also install `make`:
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y python3-venv python3-tk make latexmk \
+sudo apt-get install -y make latexmk \
   texlive-latex-recommended texlive-latex-extra \
   texlive-fonts-recommended texlive-plain-generic
 ```
 
-From the repository root, create a virtual environment and build both formats:
+From the repository root, build both formats:
 
 ```bash
-python3 -m venv docs/_build/venv
-. docs/_build/venv/bin/activate
-python -m pip install -r docs/requirements.txt
-sh docs/build.sh
+bash docs/build.sh
 ```
 
-Open `docs/_build/html/index.html` in a browser. The PDF is available at
-`docs/_build/html/treeviewex.pdf` and is also linked from the HTML page.
+On Windows, run `./docs/build.ps1` in PowerShell. `uv` installs Sphinx from the
+locked `docs` dependency group. Open `docs/_build/html/index.html` in a browser;
+the PDF is `docs/_build/html/treeviewex.pdf`.
 
 ---
 

@@ -13,6 +13,7 @@ keywords = ["tkinter", "treeview", "ui"]
 Homepage = "https://github.com/fangface-hub/treeviewex"
 Repository = "https://github.com/fangface-hub/treeviewex"
 Issues = "https://github.com/fangface-hub/treeviewex/issues"
+Documentation = "https://fangface-hub.github.io/treeviewex/"
 
 [build-system]
 requires = ["hatchling"]
@@ -23,6 +24,9 @@ packages = ["src/treeviewex"]
 
 [dependency-groups]
 dev = ["pytest>=8.0", "coverage>=7.0"]
+docs = [
+    "sphinx==8.2.3 ; python_full_version >= '3.11'",
+]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
